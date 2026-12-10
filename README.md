@@ -1,290 +1,244 @@
-# 📝 Neovim Note-Taking Setup
-![Screenshot](example.png)
-A lightweight, fast, and feature-rich Neovim configuration optimized for note-taking. Uses **~50-100MB RAM** (vs. Obsidian's 300-500MB or Notion's 400-600MB).
+# Neovim: lightweight editor + notes
 
-## ✨ Features
+A small, fast Neovim 0.12 configuration for coding and note-taking. It aims to
+feel like a modern editor without becoming a distribution.
 
-### Core Note-Taking
-- ⚡ **Auto-save** - Notes save automatically as you type
-- 🔍 **Fuzzy search** - Find notes instantly with Telescope
-- 📁 **File explorer** - Browse your notes with nvim-tree
-- 📅 **Daily notes** - Quick access to daily journal entries
-- 📋 **Templates** - Pre-made templates for meetings, projects, ideas
-- 🏷️ **Tag support** - Search notes by tags
-- ☑️ **Checkbox toggling** - Manage tasks with ease
+## What you get
 
-### Markdown Support
-- 🎨 **Syntax highlighting** - Beautiful markdown rendering
-- 👁️ **Live preview** - See rendered markdown in browser
-- ✏️ **Auto-formatting** - Lists and checkboxes continue automatically
-- **Quick formatting** - Bold, italic, code, strikethrough shortcuts
-- 🔗 **Link insertion** - Easy link creation
+- **LSP** via Neovim's built-in client + `nvim-lspconfig` + Mason (servers installed on demand)
+- **Completion** with `nvim-cmp` (LSP, paths, buffer words, LSP snippets)
+- **Treesitter** highlighting on the Neovim 0.12-compatible `main` branch
+- **Fuzzy finding** with `fzf-lua` (files, grep, buffers, recent files, diagnostics, symbols)
+- **File explorer** with `neo-tree.nvim` (left sidebar)
+- **Git** hunk signs and actions with `gitsigns.nvim`
+- **Formatting** on save when the active LSP supports it
+- **Editing** niceties: `which-key`, `nvim-surround`, `nvim-autopairs`, indent guides
+- **Notes**: daily notes, templates, tag search, markdown formatting, checkbox toggling, in-buffer markdown rendering
+- **One theme**: `vscode.nvim` (dark)
+- Built-in `gc` commenting (Neovim 0.11+)
 
-### UI & Theme
-- 🌙 **Dark theme** - Catppuccin Mocha (easy on the eyes)
-- 📊 **Status line** - Clean, informative lualine
-- 🎯 **Minimal UI** - Distraction-free writing experience
+No auto-save. Buffers are written only when you save.
 
-### Performance
-- 🚀 **Lazy loading** - Plugins load only when needed
-- 💾 **Low memory** - No swap files, optimized for speed
-- ⚡ **Fast startup** - Typically under 100ms
+## Requirements
 
-## 📦 Installation
+- **Neovim 0.12+** (`nvim --version`)
+- `git`
+- `ripgrep` (`rg`) for grep
+- `fzf` for `fzf-lua`
+- `tree-sitter` CLI **0.26.1+** for `nvim-treesitter` (not the npm package)
+- `curl`, `tar`, and a C compiler for parser/tool installs
+- Optional: a Nerd Font. The config uses plain text/Unicode symbols, so it works without one.
 
-### Prerequisites
-- Neovim 0.9+ (check with `nvim --version`)
-- Git
-- Node.js (for markdown preview)
-
-### Quick Install
+## Install
 
 ```bash
-# 1. Download the setup
-cd path_to/neovim_md_notes
-
-# 2. Run the installer
+cd path/to/neovim_notetaking
 chmod +x install.sh
 ./install.sh
 ```
 
-The installer will:
-- ✅ Backup your existing config (if any)
-- ✅ Install the configuration
-- ✅ Create notes directory at `~/notes`
-- ✅ Create a welcome note with instructions
-- ✅ Set up plugin manager
+The installer backs up any existing `~/.config/nvim`, copies `init.lua` and
+`lua/`, and creates `~/notes` with a welcome note.
 
-### First Launch
+Manual install:
 
-1. Open Neovim: `nvim`
-2. Wait for plugins to install (1-2 minutes on first launch)
-3. Press `Space + f + f` to find your welcome note
-4. Start taking notes!
+```bash
+cp init.lua ~/.config/nvim/init.lua
+cp -r lua ~/.config/nvim/lua
+```
 
-## ⌨️ Keybindings
+First launch installs plugins and treesitter parsers, so give it a minute.
 
-All keybindings use **Space** as the leader key.
+## Keybindings
 
-### Note Management
+Leader is **Space**.
+
+### Files and search
 
 | Key | Action |
 |-----|--------|
-| `Space + n + n` | Create new note |
-| `Space + n + d` | Open/create daily note |
-| `Space + f + f` | Find notes (fuzzy search) |
-| `Space + f + g` | Search inside notes (grep) |
-| `Space + f + r` | Recent files |
-| `Space + w` | Save note |
+| `Space f f` | Find files |
+| `Space f g` | Live grep project |
+| `Space f r` | Recent files |
+| `Space f b` | Buffers |
+| `Space f h` | Help tags |
+| `Space f d` | Document diagnostics |
+| `Space f s` | Document symbols |
+| `Space e` | Toggle the file sidebar |
+| `Space E` | Reveal the current file in the sidebar |
 
-### File Navigation
-
-| Key | Action |
-|-----|--------|
-| `Space + e` | Toggle file explorer |
-| `Space + o` | Focus file explorer |
-| `Tab` | Next buffer |
-| `Shift + Tab` | Previous buffer |
-| `Space + b + d` | Close buffer |
-
-### Markdown Formatting
-
-Select text in visual mode (`v`), then:
+Inside the sidebar:
 
 | Key | Action |
 |-----|--------|
-| `Space + m + b` | **Bold** |
-| `Space + m + i` | *Italic* |
-| `Space + m + c` | `Code` |
-| `Space + m + s` | ~~Strikethrough~~ |
-| `Space + m + l` | Insert link |
+| `Enter` | Open file or toggle folder |
+| `Space` | Toggle the node under the cursor |
+| `a` / `A` | Add file / directory |
+| `d` | Delete |
+| `r` | Rename |
+| `y` / `x` / `p` | Copy / cut / paste |
+| `H` | Toggle hidden files |
+| `/` | Filter the tree |
+| `q` | Close the sidebar |
 
-### Tasks & Checkboxes
+Starting Neovim with a directory, such as `nvim .`, opens the sidebar automatically.
 
-| Key | Action |
-|-----|--------|
-| `Space + m + t` | Toggle checkbox (on checkbox line) |
-
-### Markdown Preview
-
-| Key | Action |
-|-----|--------|
-| `Space + m + p` | Start preview in browser |
-| `Space + m + s` | Stop preview |
-
-### Window Management
+### Notes
 
 | Key | Action |
 |-----|--------|
-| `Space + s + v` | Split vertically |
-| `Space + s + h` | Split horizontally |
-| `Space + s + c` | Close split |
-| `Ctrl + h/j/k/l` | Navigate between splits |
+| `Space n n` | New note |
+| `Space n d` | Daily note |
+| `Space n f` | Find notes |
+| `Space n g` | Search note contents |
+| `Space m t` | Toggle task checkbox |
+| `Space m l` | Insert markdown link |
+| `Space m p` | Toggle in-buffer markdown rendering |
+| `Space m b/i/c/s` | Bold / italic / code / strikethrough (visual mode) |
 
-### Templates
-
-Use commands in normal mode:
-
-| Command | Description |
-|---------|-------------|
-| `:NewTemplate meeting` | Meeting notes template |
-| `:NewTemplate project` | Project planning template |
-| `:NewTemplate idea` | Idea capture template |
-
-### Search by Tag
+Commands:
 
 ```vim
 :NotesByTag work
+:NewTemplate meeting
+:NewTemplate project
+:NewTemplate idea
 ```
 
-## 📂 File Structure
+### Buffers, windows, terminal
 
-```
-~/
-├── .config/nvim/
-│   └── init.lua          # Your Neovim configuration
-└── notes/                # Your notes directory
-    ├── daily/            # Daily notes
-    ├── welcome.md        # Getting started guide
-    └── ...               # Your other notes
-```
+| Key | Action |
+|-----|--------|
+| `Tab` / `Shift Tab` | Next / previous buffer |
+| `Space b d` | Delete buffer |
+| `Ctrl h/j/k/l` | Move between windows |
+| `Space s v` | Vertical split |
+| `Space s h` | Horizontal split |
+| `Space s c` | Close split |
+| `Space t t` | Open terminal |
+| `Alt l` | Terminal normal mode |
 
-## 🎯 Workflow Examples
+### Editing
 
-### Starting Your Day
-1. `nvim` - Open Neovim
-2. `Space + n + d` - Open today's daily note
-3. Start writing!
+| Key | Action |
+|-----|--------|
+| `gc` | Toggle comment (built-in) |
+| `ys`, `cs`, `ds` | Add / change / delete surround |
+| `Alt j` / `Alt k` | Move line (or selection) down / up |
+| `Space w`, `Ctrl s` | Save |
+| `Space n h` | Clear search highlight |
+| `Space u f` | Toggle format-on-save |
 
-### Creating a Project Note
-1. `Space + n + n` - New note
-2. Type: `my-project`
-3. Type: `:NewTemplate project`
-4. Fill in the template
+### LSP (when a server is attached)
 
-### Finding a Note
-1. `Space + f + f` - Opens fuzzy finder
-2. Start typing the note name
-3. Press `Enter` to open
+| Key | Action |
+|-----|--------|
+| `gd` / `gD` | Definition / declaration |
+| `gr` / `gi` | References / implementation |
+| `K` | Hover documentation |
+| `Space r n` | Rename symbol |
+| `Space c a` | Code action |
+| `Space c f` | Format buffer |
+| `Space t d` | Line diagnostics |
+| `[d` / `]d` | Previous / next diagnostic |
+| `[e` / `]e` | Previous / next error |
 
-### Searching Across Notes
-1. `Space + f + g` - Opens live grep
-2. Type your search term
-3. Press `Enter` to jump to match
+### Git
 
-## 🎨 Customization
+| Key | Action |
+|-----|--------|
+| `]c` / `[c` | Next / previous hunk |
+| `Space h s` | Stage hunk |
+| `Space h r` | Reset hunk |
+| `Space h p` | Preview hunk |
+| `Space h b` | Blame line |
+| `Space h d` | Diff this |
 
-Edit `~/.config/nvim/init.lua` to customize:
+## Language servers
 
-- **Change theme**: Modify the `catppuccin` setup section
-- **Add keybindings**: Add to the keymaps section
-- **Adjust auto-save**: Modify the `TextChanged` autocmd
-- **Change notes directory**: Update `notes_dir` variable
+Servers are intentionally **not** installed automatically, to keep the setup
+small. Install only what you use:
 
-## 🔧 Troubleshooting
-
-### Plugins not installing?
-```bash
-# Remove plugin data and restart
-rm -rf ~/.local/share/nvim
-nvim
-```
-
-### Markdown preview not working?
-```bash
-# Install Node.js if not already installed
-# Then reinstall the plugin
-cd ~/.local/share/nvim/lazy/markdown-preview.nvim/app
-npm install
-```
-
-### File explorer not showing?
-Press `Space + e` to toggle it on.
-
-### Auto-save not working?
-Make sure you're editing a `.md` file. Auto-save only works for markdown files.
-
-## 💡 Features
-
-1. **Use tags liberally**: Add tags like `#work #personal #important` to organize notes
-2. **Daily notes for tasks**: Use the checkbox feature in daily notes for task management
-3. **Templates save time**: Create your own templates in the config
-4. **Fuzzy search is powerful**: You don't need to type the exact filename
-5. **Split windows**: Work on multiple notes at once with splits
-
-## 📊 Performance Comparison
-
-| App | RAM Usage | Startup Time |
-|-----|-----------|--------------|
-| This Setup | 50-100 MB | < 100ms |
-| Obsidian | 300-500 MB | 1-3s |
-| Notion | 400-600 MB | 2-5s |
-| VS Code | 200-400 MB | 1-2s |
-
-## 🆘 Getting Help
-
-- Check the welcome note: Open `~/notes/welcome.md` in Neovim
-- View this README: Keep it handy for reference
-- Neovim help: Type `:help` in Neovim
-
-
-## ✅ What's Included
-
-## Plugins (9 total - lightweight!)
-1. **Catppuccin** - Dark theme
-2. **nvim-tree** - File explorer
-3. **Telescope** - Fuzzy finder
-4. **Treesitter** - Syntax highlighting
-5. **markdown-preview** - Live preview
-6. **nvim-autopairs** - Auto-close brackets
-7. **vim-markdown** - Markdown enhancements
-8. **lualine** - Status line
-9. **indent-blankline** - Indent guides
-
-### Custom Features
-- Auto-save for markdown
-- Daily notes system
-- Template system (3 templates)
-- Tag search functionality
-- Checkbox toggling
-- Auto-list continuation
-- Link insertion helper
-
-## 📝 Example Note
-
-```markdown
-# My Project
-
-**Status:** In Progress
-**Created:** 2025-02-04
-**Tags:** #work #important
-
-## Overview
-
-This is my awesome project where I'm building something cool.
-
-## Tasks
-
-- [x] Initial planning
-- [ ] Design mockups
-- [ ] Start development
-
-## Notes
-
-Remember to check the documentation at [project website](https://example.com)
-
-## Ideas
-
-- Could add feature X
-- Integration with Y might be useful
+```vim
+:MasonInstall lua-language-server
+:MasonInstall pyright
+:MasonInstall typescript-language-server
+:MasonInstall gopls
+:MasonInstall rust-analyzer
+:MasonInstall clangd
+:MasonInstall bash-language-server
+:MasonInstall yaml-language-server
+:MasonInstall json-lsp
 ```
 
-## 🚀 Next Steps
+Mason-installed servers are enabled automatically. Servers already on `$PATH`
+are enabled too. Check status with `:checkhealth vim.lsp` or `:Mason`.
 
-1. Explore the welcome note in `~/notes/welcome.md`
-2. Create your first note with `Space + n + n`
-3. Customize the config to your liking
-4. Happy note-taking! 📝
+### Treesitter parsers
 
----
+Installed by default: bash, c, cpp, css, go, html, javascript, json, lua,
+markdown, markdown_inline, python, rust, toml, tsx, typescript, vim, vimdoc,
+yaml.
 
+Add more with:
+
+```vim
+:TSInstall <language>
+```
+
+## Structure
+
+```
+~/.config/nvim/
+├── init.lua
+└── lua/
+    ├── config/
+    │   ├── keymaps.lua
+    │   ├── lazy.lua
+    │   ├── notes.lua
+    │   └── options.lua
+    └── plugins/
+        ├── completion.lua
+        ├── editor.lua
+        ├── explorer.lua
+        ├── finder.lua
+        ├── lsp.lua
+        ├── markdown.lua
+        ├── theme.lua
+        ├── treesitter.lua
+        └── ui.lua
+```
+
+## Performance
+
+On the development machine (Neovim 0.12.6):
+
+- Startup: roughly 20–50 ms
+- Plugins: 21
+- Plugin + parser disk use: ~76 MB (down from ~90 MB)
+- No language server starts unless a matching filetype is opened and its binary exists
+
+## Troubleshooting
+
+```vim
+:checkhealth
+:Lazy
+:Mason
+```
+
+- **Icons look like boxes**: the config uses plain text/Unicode symbols, not Nerd
+  Font glyphs. If you install a Nerd Font, add `mini.icons` or
+  `nvim-web-devicons` and remove the text icon overrides in
+  `lua/plugins/markdown.lua` if you want the original render-markdown glyphs.
+- **No completion or diagnostics**: install the relevant server with `:MasonInstall`.
+- **Treesitter errors**: run `:TSUpdate`, then `:checkhealth nvim-treesitter`.
+- **Reset plugins**: remove `~/.local/share/nvim/lazy` and `~/.config/nvim/lazy-lock.json`,
+  then restart Neovim.
+
+## Customize
+
+- Options: `lua/config/options.lua`
+- Keymaps: `lua/config/keymaps.lua`
+- Plugins: `lua/plugins/*.lua`
+- Notes behaviour: `lua/config/notes.lua`
+- Add a theme: add a spec in `lua/plugins/theme.lua` and change the `colorscheme` call.
